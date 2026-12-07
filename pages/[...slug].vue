@@ -201,14 +201,14 @@ function formatYMDHMS(ms) {
   const d = Math.floor(sec / (24 * 3600)); sec -= d * 24 * 3600;
   const h = Math.floor(sec / 3600); sec -= h * 3600;
   const m = Math.floor(sec / 60); sec -= m * 60;
-  let str = "";
-  if (y > 0) str += `${y}${lang.value === 'ja' ? '年' : 'y'} `;
-  if (mo > 0) str += `${mo}${lang.value === 'ja' ? 'ヶ月' : 'mo'} `;
-  if (d > 0) str += `${d}${lang.value === 'ja' ? '日' : 'd'} `;
-  if (h > 0) str += `${h}${lang.value === 'ja' ? '時間' : 'h'} `;
-  if (m > 0) str += `${m}${lang.value === 'ja' ? '分' : 'm'} `;
-  if (sec > 0) str += `${sec}${lang.value === 'ja' ? '秒' : 's'}`;
-  return str.trim();
+  const isJa = lang.value === "ja";
+  const dateParts = [];
+  if (y > 0) dateParts.push(`${y}${isJa ? "年" : "y"}`);
+  if (mo > 0) dateParts.push(`${mo}${isJa ? "ヶ月" : "mo"}`);
+  if (d > 0 || dateParts.length === 0) dateParts.push(`${d}${isJa ? "日" : "d"}`);
+  const hourText = `${h}${isJa ? "時間" : "h"}`;
+  const minuteSecondText = `${m}${isJa ? "分" : "m"} ${sec}${isJa ? "秒" : "s"}`;
+  return `${dateParts.join(" ")}\n${hourText}\n${minuteSecondText}`;
 }
 
 // --- SEO ---
@@ -334,18 +334,28 @@ function updateCountdown() {
     
     if (showDay.value) {
       const diffDays = Math.floor(diffMsStart / (1000 * 60 * 60 * 24)) + 1;
-      mainText.value = lang.value === "ja" ? `今日は万博の ${diffDays} 日目` : `Today is day ${diffDays} of the Expo`;
+      mainText.value = lang.value === "ja"
+        ? `今日は万博の\n${diffDays} 日目`
+        : `Today is day\n${diffDays} of the Expo`;
     } else {
-      mainText.value = formatYMDHMS(diffMsStart);
+      mainText.value = lang.value === "ja"
+        ? `開催から:\n${formatYMDHMS(diffMsStart)}`
+        : `Since opening:\n${formatYMDHMS(diffMsStart)}`;
     }
-    subText.value = lang.value === "ja" ? `残り: ${formatYMDHMS(diffMsEnd)}` : `Remaining: ${formatYMDHMS(diffMsEnd)}`;
+    subText.value = lang.value === "ja"
+      ? `残り:\n${formatYMDHMS(diffMsEnd)}`
+      : `Remaining:\n${formatYMDHMS(diffMsEnd)}`;
   } else {
     isOngoing.value = false;
     subText.value = "";
     if (nowMs < startMs) {
-      mainText.value = lang.value === "ja" ? `開催まで: ${formatYMDHMS(startMs - nowMs)}` : `Starts in: ${formatYMDHMS(startMs - nowMs)}`;
+      mainText.value = lang.value === "ja"
+        ? `開催まで:\n${formatYMDHMS(startMs - nowMs)}`
+        : `Starts in:\n${formatYMDHMS(startMs - nowMs)}`;
     } else {
-      mainText.value = lang.value === "ja" ? `終了から: ${formatYMDHMS(nowMs - endMs)}` : `Since closing: ${formatYMDHMS(nowMs - endMs)}`;
+      mainText.value = lang.value === "ja"
+        ? `終了から:\n${formatYMDHMS(nowMs - endMs)}`
+        : `Since closing:\n${formatYMDHMS(nowMs - endMs)}`;
     }
   }
 }
@@ -424,6 +434,7 @@ onUnmounted(() => {
     <CountdownDisplay
       :mainText="mainText"
       :subText="subText"
+      :lang="lang"
     />
 
     <p class="notice" aria-live="polite">{{ noticeText }}</p>
